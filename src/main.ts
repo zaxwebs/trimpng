@@ -12,6 +12,8 @@ import {
   RotateCcw,
   Scan,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Minus,
   Info,
   TextCursorInput,
@@ -36,6 +38,8 @@ const icons: Record<string, IconNode> = {
   RotateCcw,
   Scan,
   ChevronDown,
+  ChevronLeft,
+  ChevronRight,
   Minus,
   Info,
   TextCursorInput,
@@ -96,6 +100,9 @@ type Item = {
   url?: string
 }
 let items: Item[] = []
+let previewItem: Item | undefined
+let previewOriginal: string | undefined
+let previewObserver: ResizeObserver | undefined
 let exporting = false
 let revision = 0
 let pending: Item[] = []
@@ -145,29 +152,113 @@ function update() {
           ? 'Download ZIP (' + ready + ')'
           : 'Download PNG'
   save.replaceChildren(icon(done && !exporting ? Download : LoaderCircle), title)
+  if (preview.open) updatePreviewNav()
 }
 
 function release(item: Item) {
   if (item.url) URL.revokeObjectURL(item.url)
   item.url = item.result = item.error = undefined
 }
-function showPreview(item: Item) {
+function updatePreviewNav() {
+  const ready = items.filter((item) => item.result && item.url)
+  const index = ready.indexOf(previewItem!)
+  preview.querySelector<HTMLElement>('.preview-nav')!.hidden = ready.length < 2
+  const prev = $<HTMLButtonElement>('preview-prev')
+  const next = $<HTMLButtonElement>('preview-next')
+  const focused = document.activeElement
+  prev.disabled = index <= 0
+  next.disabled = index < 0 || index >= ready.length - 1
+  if (preview.open && ready.length > 1) {
+    if (focused === prev && prev.disabled) next.focus()
+    if (focused === next && next.disabled) prev.focus()
+  }
+  $('preview-position').querySelector('.position-full')!.textContent =
+    'Image ' + (index + 1) + ' of ' + ready.length
+  $('preview-position').querySelector('.position-short')!.textContent = index + 1 + '/' + ready.length
+}
+
+function sizePreview() {
+  if (!previewItem?.result) return
+  const { originalWidth, originalHeight, width, height, cropX, cropY } = previewItem.result
+  const stages = [...preview.querySelectorAll<HTMLElement>('.preview-stage')]
+  const frames = [...preview.querySelectorAll<HTMLElement>('.preview-image')]
+  const crop = preview.querySelector<HTMLElement>('.crop-box')!
+  const scale = Math.max(
+    0,
+    Math.min(
+      8,
+      ...stages.flatMap((stage) => [
+        (stage.clientWidth - 24) / originalWidth,
+        (stage.clientHeight - 24) / originalHeight,
+      ]),
+    ),
+  )
+  frames[0].style.width = originalWidth * scale + 'px'
+  frames[0].style.height = originalHeight * scale + 'px'
+  frames[1].style.width = width * scale + 'px'
+  frames[1].style.height = height * scale + 'px'
+  crop.style.left = cropX * scale + 'px'
+  crop.style.top = cropY * scale + 'px'
+  crop.style.width = width * scale + 'px'
+  crop.style.height = height * scale + 'px'
+}
+
+function renderPreview(item: Item) {
   if (!item.result || !item.url) return
-  const original = URL.createObjectURL(item.file)
+  if (previewOriginal) URL.revokeObjectURL(previewOriginal)
+  previewItem = item
+  previewOriginal = URL.createObjectURL(item.file)
   $('filename').textContent = item.name
   const images = preview.querySelectorAll('img')
-  images[0].src = original
+  images[0].src = previewOriginal
   images[1].src = item.url
-  const result = item.result
+  const { originalWidth, originalHeight, width, height } = item.result
+  const crop = preview.querySelector<HTMLElement>('.crop-box')!
+  const changed = width !== originalWidth || height !== originalHeight
+  crop.hidden = !changed
+  $('preview-note').textContent = changed
+    ? 'The red outline shows the area kept. Both images use the same scale.'
+    : 'No crop was needed. Both images are the same size.'
+
   const captions = preview.querySelectorAll('figcaption')
-  captions[0].textContent = 'Original · ' + result.originalWidth + ' × ' + result.originalHeight
-  captions[1].textContent = 'Trimmed · ' + result.width + ' × ' + result.height
-  preview.onclose = () => {
-    URL.revokeObjectURL(original)
-    images.forEach((img) => img.removeAttribute('src'))
-  }
-  preview.showModal()
+  captions[0].textContent = 'Original · ' + originalWidth + ' × ' + originalHeight
+  captions[1].textContent = 'Trimmed · ' + width + ' × ' + height
+  updatePreviewNav()
+  sizePreview()
 }
+
+function showPreview(item: Item) {
+  if (!item.result || !item.url) return
+  renderPreview(item)
+  preview.showModal()
+  sizePreview()
+  previewObserver = new ResizeObserver(sizePreview)
+  preview.querySelectorAll('.preview-stage').forEach((stage) => previewObserver!.observe(stage))
+}
+
+function movePreview(direction: number) {
+  const ready = items.filter((item) => item.result && item.url)
+  const index = ready.indexOf(previewItem!)
+  if (index >= 0 && ready[index + direction]) renderPreview(ready[index + direction])
+}
+
+$('preview-prev').onclick = () => movePreview(-1)
+$('preview-next').onclick = () => movePreview(1)
+preview.addEventListener('keydown', (event) => {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return
+  if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault()
+    movePreview(event.key === 'ArrowLeft' ? -1 : 1)
+  }
+})
+preview.addEventListener('close', () => {
+  previewObserver?.disconnect()
+  previewObserver = undefined
+  if (previewOriginal) URL.revokeObjectURL(previewOriginal)
+  previewOriginal = undefined
+  previewItem = undefined
+  preview.querySelectorAll('img').forEach((img) => img.removeAttribute('src'))
+})
 function paint(item: Item) {
   const { result, row } = item
   const thumb = row.querySelector('button')!

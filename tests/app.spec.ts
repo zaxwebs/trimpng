@@ -75,6 +75,80 @@ test('multiple PNGs, preview, batch rename and ZIP', async ({ page }, info) => {
   await expect(page.locator('#drop')).toBeVisible()
 })
 
+test('preview shows the crop at a shared scale and marks its position', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#picker').setInputFiles(png('offset.png'))
+  await expect(page.locator('#save')).toBeEnabled()
+  await page.locator('.thumb').click()
+  await expect(page.locator('#preview-note')).toContainText('red outline')
+
+  for (const width of [1440, 390]) {
+    await page.setViewportSize({ width, height: 800 })
+    await expect.poll(async () =>
+      page.evaluate(() => {
+        const [original, trimmed] = document.querySelectorAll<HTMLElement>('.preview-image')
+        const crop = document.querySelector<HTMLElement>('.crop-box')!
+        const a = original.getBoundingClientRect()
+        const b = trimmed.getBoundingClientRect()
+        const c = crop.getBoundingClientRect()
+        const scale = a.width / 48
+        return (
+          scale > 0 &&
+          Math.abs(b.width - 28 * scale) < 1 &&
+          Math.abs(b.height - 30 * scale) < 1 &&
+          Math.abs(c.left - a.left - 8 * scale) < 1 &&
+          Math.abs(c.top - a.top - 5 * scale) < 1 &&
+          Math.abs(c.width - b.width) < 1 &&
+          Math.abs(c.height - b.height) < 1
+        )
+      }),
+    ).toBe(true)
+  }
+})
+
+test('unchanged images have no crop outline', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#picker').setInputFiles(png('empty.png', 'solid', 4, 4))
+  await expect(page.locator('#save')).toBeEnabled()
+  await page.locator('.thumb').click()
+  await expect(page.locator('#preview-note')).toContainText('No crop was needed')
+  await expect(page.locator('.crop-box')).toBeHidden()
+  await expect(page.locator('.preview-nav')).toBeHidden()
+})
+
+test('preview navigation skips invalid files and supports arrow keys', async ({ page }) => {
+  await page.goto('/')
+  await page.locator('#picker').setInputFiles([
+    png('first.png'),
+    { name: 'bad.png', mimeType: 'image/png', buffer: Buffer.from('bad') },
+    png('second.png', 'solid'),
+    png('third.png', 'checker'),
+  ])
+  await expect(page.locator('#save')).toBeEnabled()
+  await page.locator('.thumb').first().click()
+  await expect(page.locator('#filename')).toHaveText('first-trimmed.png')
+  await expect(page.locator('.position-full')).toHaveText('Image 1 of 3')
+  await expect(page.locator('#preview-prev')).toBeDisabled()
+  await page.locator('#preview-next').click()
+  await expect(page.locator('#filename')).toHaveText('second-trimmed.png')
+  await page.keyboard.press('ArrowRight')
+  await expect(page.locator('#filename')).toHaveText('third-trimmed.png')
+  await expect(page.locator('#preview-next')).toBeDisabled()
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.locator('.position-full')).toHaveText('Image 2 of 3')
+  await page.locator('#preview-prev').click()
+  await expect(page.locator('#filename')).toHaveText('first-trimmed.png')
+  await page.keyboard.press('Escape')
+  await page.locator('.thumb').last().click()
+  await expect(page.locator('.position-full')).toHaveText('Image 3 of 3')
+  await page.setViewportSize({ width: 390, height: 800 })
+  await expect(page.locator('.position-short')).toBeVisible()
+  await expect(page.locator('.position-short')).toHaveText('3/3')
+  await expect(page.locator('.position-full')).toBeHidden()
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.locator('#filename')).toHaveText('second-trimmed.png')
+})
+
 test('drop, padding, settings changes and single file', async ({ page }) => {
   await page.goto('/')
   const dt = await page.evaluateHandle(

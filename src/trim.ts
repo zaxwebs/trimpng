@@ -5,6 +5,8 @@ export type Result = {
   height: number
   originalWidth: number
   originalHeight: number
+  cropX: number
+  cropY: number
   blob: Blob
   background: string
 }

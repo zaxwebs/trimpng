@@ -159,20 +159,39 @@
         Download one PNG or the entire batch as a ZIP.
       </p>
     </dialog>
-    <dialog id="preview">
+    <dialog id="preview" aria-labelledby="filename">
       <form method="dialog">
         <button aria-label="Close preview"><i data-i="X"></i></button>
       </form>
       <h2 id="filename"></h2>
+      <p id="preview-note"></p>
       <div class="compare">
         <figure>
-          <img alt="Original" />
+          <div class="preview-stage">
+            <div class="preview-image">
+              <img alt="Original" />
+              <span class="crop-box" aria-hidden="true"></span>
+            </div>
+          </div>
           <figcaption></figcaption>
         </figure>
         <figure>
-          <img alt="Trimmed" />
+          <div class="preview-stage">
+            <div class="preview-image"><img alt="Trimmed" /></div>
+          </div>
           <figcaption></figcaption>
         </figure>
+      </div>
+      <div class="preview-nav" role="navigation" aria-label="Preview images" hidden>
+        <button id="preview-prev" type="button" title="Previous image (Left arrow)">
+          <i data-i="ChevronLeft"></i>Previous
+        </button>
+        <span id="preview-position" aria-live="polite">
+          <span class="position-full"></span><span class="position-short"></span>
+        </span>
+        <button id="preview-next" type="button" title="Next image (Right arrow)">
+          Next<i data-i="ChevronRight"></i>
+        </button>
       </div>
     </dialog>
     <script type="module" src="/src/main.ts"></script>

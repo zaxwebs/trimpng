@@ -146,7 +146,7 @@ async function trim(file: File, settings: Settings): Promise<Result> {
     } finally {
       wasm.blood_free(ptr, size)
     }
-    const original = { originalWidth: w, originalHeight: h, background }
+    const original = { originalWidth: w, originalHeight: h, cropX: 0, cropY: 0, background }
     if (!right)
       return { ...original, width: w, height: h, blob: file, background: 'Empty · unchanged' }
     left = Math.max(0, left - settings.padding)
@@ -157,7 +157,14 @@ async function trim(file: File, settings: Settings): Promise<Result> {
     canvas.width = width
     canvas.height = height
     ctx.drawImage(bitmap, -left, -top)
-    return { ...original, width, height, blob: await canvas.convertToBlob({ type: 'image/png' }) }
+    return {
+      ...original,
+      cropX: left,
+      cropY: top,
+      width,
+      height,
+      blob: await canvas.convertToBlob({ type: 'image/png' }),
+    }
   } finally {
     bitmap.close()
     canvas.width = canvas.height = 1
