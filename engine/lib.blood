@@ -1,0 +1,68 @@
+namespace engine
+
+priv fn near(a: u32, b: u32, tolerance: u32) -> bool {
+    a <= b + tolerance && b <= a + tolerance
+}
+
+priv fn matches(rgb: u32, bg: u32, tolerance: u32) -> bool {
+    near(rgb & 255, bg & 255, tolerance) &&
+    near((rgb >> 8) & 255, (bg >> 8) & 255, tolerance) &&
+    near((rgb >> 16) & 255, (bg >> 16) & 255, tolerance)
+}
+
+// Little-endian RGBA. Zero background selects transparency alone.
+priv fn blank(pixel: u32, bg: u32, alt: u32, tolerance: u32) -> bool {
+    if (pixel >> 24) <= tolerance { return true }
+    if bg == 0 { return false }
+    matches(pixel, bg, tolerance) || (alt != 0 && matches(pixel, alt, tolerance))
+}
+
+// Return half-open bounds [left, top, right, bottom]. All-zero means empty.
+@export("bounds")
+pub fn bounds(pixels: [u32], width: u32, bg: u32, alt: u32, tolerance: u32, mut out: [u32]) {
+    let w = width.to_u64()
+    if w == 0 || pixels.len() % w != 0 || tolerance > 255 || out.len() != 4 { return }
+    let h = pixels.len() / w
+    let left = w
+    let right: u64 = 0
+    let top = h
+    let bottom: u64 = 0
+    for y in 0..h {
+        let row = y * w
+        let x: u64 = 0
+        while x < w && blank(pixels[row + x], bg, alt, tolerance) {
+            x += 1
+        }
+        if x == w { continue }
+        if top == h { top = y }
+        bottom = y + 1
+        if x < left { left = x }
+        // Skip interiors and columns already enclosed by earlier rows.
+        let end = w
+        while end > right && end > x + 1 && blank(pixels[row + end - 1], bg, alt, tolerance) {
+            end -= 1
+        }
+        right = end
+    }
+    out[0] = if right == 0 { 0 } else { left.to_u32() }
+    out[1] = if right == 0 { 0 } else { top.to_u32() }
+    out[2] = right.to_u32()
+    out[3] = bottom.to_u32()
+}
+
+test "transparent border and stray faint pixels" {
+    let p: Vec<u32> = [0, 0, 0, 0, 0, 0xffffffff, 0xff00ff00, 0, 0, 0, 0, 0x01000000]
+    let result: Vec<u32> = [0, 0, 0, 0]
+    bounds(p, 4, 0, 0, 2, mut result)
+    assert result[0] == 1 && result[1] == 1
+    assert result[2] == 3 && result[3] == 2
+}
+
+test "off-white, checkerboard, and empty images" {
+    let p: Vec<u32> = [0xffeeeeee, 0xfffefeff, 0xff000000, 0xffeeeeee]
+    let result: Vec<u32> = [0, 0, 0, 0]
+    bounds(p, 2, 0xffffffff, 0xffeeeeee, 3, mut result)
+    assert result[0] == 0 && result[1] == 1 && result[2] == 1 && result[3] == 2
+    bounds(p, 2, 0xffffffff, 0, 255, mut result)
+    assert result[0] == 0 && result[1] == 0 && result[2] == 0 && result[3] == 0
+}

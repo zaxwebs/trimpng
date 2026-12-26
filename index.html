@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>TrimPNG — Batch PNG trimmer</title>
+    <meta
+      name="description"
+      content="Trim empty space around PNGs, rename a batch and save it as a ZIP. All in your browser."
+    />
+    <link rel="icon" href="/mark.svg" />
+    <link rel="stylesheet" href="/src/style.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <header>
+        <div class="logo"><i data-i="Crop"></i>TRIMPNG</div>
+        <nav>
+          <button id="help"><i data-i="CircleHelp"></i>How it works</button>
+          <span class="divider"></span>
+          <button id="theme" aria-label="Switch to light theme" title="Switch theme">
+            <i data-i="Sun"></i>
+          </button>
+        </nav>
+      </header>
+
+      <main>
+        <input hidden type="file" id="picker" multiple accept="image/png,.png" />
+        <section id="drop">
+          <span class="corners"></span>
+          <span class="drop-icon" aria-hidden="true"><i data-i="Images"></i></span>
+          <h1>Drop PNGs here</h1>
+          <p>Trim empty space around PNGs, one at a time or in batches.</p>
+          <div class="actions">
+            <button id="browse" class="primary"><i data-i="Plus"></i>Browse files</button>
+            <span class="paste">or paste <kbd>Ctrl</kbd><kbd>V</kbd></span>
+          </div>
+        </section>
+        <section id="batch" hidden>
+          <div class="bar">
+            <h1 id="count"></h1>
+            <button id="add"><i data-i="Plus"></i>Add more</button>
+            <button id="clear">Clear all</button>
+            <button class="primary" id="save"></button>
+          </div>
+          <div id="list"></div>
+        </section>
+        <p role="status" id="notice"></p>
+        <div class="settings">
+          <section class="trim">
+            <div class="section-head">
+              <h2><i data-i="SlidersHorizontal"></i>Trim settings</h2>
+              <button id="reset" title="Reset trim settings">
+                <i data-i="RotateCcw"></i>Reset
+              </button>
+            </div>
+            <div class="fields">
+              <div class="field">
+                <label for="mode">Background</label>
+                <div class="control select">
+                  <i data-i="Scan"></i>
+                  <select id="mode">
+                    <option value="Auto">Auto detect</option>
+                    <option>Transparent</option>
+                    <option>Solid color</option>
+                  </select>
+                  <i data-i="ChevronDown"></i>
+                </div>
+              </div>
+              <div class="field">
+                <label for="padding">Padding</label>
+                <div class="control number">
+                  <input
+                    id="padding"
+                    type="number"
+                    min="0"
+                    max="32767"
+                    value="0"
+                    aria-label="Padding in pixels"
+                  /><span>px</span>
+                  <button id="minus" aria-label="Decrease padding"><i data-i="Minus"></i></button>
+                  <button id="plus" aria-label="Increase padding"><i data-i="Plus"></i></button>
+                </div>
+              </div>
+            </div>
+            <div class="range">
+              <label for="tolerance">Tolerance</label>
+              <button id="info" aria-label="About tolerance" title="About tolerance">
+                <i data-i="Info"></i>
+              </button>
+              <input id="tolerance" type="range" min="0" max="100" value="5" />
+              <output for="tolerance">5%</output>
+            </div>
+          </section>
+          <section class="rename">
+            <div class="section-head">
+              <h2 id="rename-label"><i data-i="TextCursorInput"></i>Batch rename</h2>
+              <button
+                role="switch"
+                aria-checked="true"
+                id="rename"
+                aria-labelledby="rename-label"
+              ></button>
+            </div>
+            <div class="field">
+              <label for="pattern">Filename pattern</label>
+              <input
+                class="control"
+                id="pattern"
+                spellcheck="false"
+                maxlength="100"
+                placeholder="ORIGINAL-NAME"
+                value="ORIGINAL-NAME-trimmed"
+                title="Use ORIGINAL-NAME to keep the original name."
+              />
+            </div>
+            <div class="example"><i data-i="CornerDownRight"></i><span id="example"></span></div>
+          </section>
+        </div>
+      </main>
+
+      <footer>
+        <span><i data-i="ShieldCheck"></i>Files stay on your device</span>
+        <a href="https://zackwebster.com/" target="_blank" rel="noopener noreferrer"
+          ><i data-i="Code"></i>Built by Zack Webster</a
+        >
+      </footer>
+    </div>
+    <div id="drag" hidden>Drop PNGs to trim</div>
+    <dialog id="guide">
+      <form method="dialog">
+        <button aria-label="Close"><i data-i="X"></i></button>
+      </form>
+      <h2>How it works</h2>
+      <h3>Drop, browse or paste</h3>
+      <p>
+        Add static PNGs up to 64 megapixels. Processing runs locally. Select a thumbnail to compare
+        the original with the trimmed image.
+      </p>
+      <h3>Trim settings</h3>
+      <p>
+        <strong>Auto detect</strong> looks for transparent edges, similar corner colors and regular
+        gray checkerboards. For a busy edge, choose <strong>Transparent</strong> to trim by opacity
+        alone, or <strong>Solid color</strong> to sample the most common corner color.
+      </p>
+      <p>
+        <strong>Tolerance</strong> ignores faint pixels and small color differences. Try raising it
+        for noise around AI artwork. Set it to 0% for exact matching. <strong>Padding</strong> keeps
+        up to the chosen number of original pixels on each edge.
+      </p>
+      <p>
+        Only outer rows and columns are cropped. The background inside the crop stays in place.
+        Empty images keep their original size.
+      </p>
+      <h3>Rename and save</h3>
+      <p>
+        By default, <code>image.png</code> becomes <code>image-trimmed.png</code>. Edit the text
+        around <code>ORIGINAL-NAME</code> or turn off batch rename to keep the original filenames.
+        Download one PNG or the entire batch as a ZIP.
+      </p>
+    </dialog>
+    <dialog id="preview">
+      <form method="dialog">
+        <button aria-label="Close preview"><i data-i="X"></i></button>
+      </form>
+      <h2 id="filename"></h2>
+      <div class="compare">
+        <figure>
+          <img alt="Original" />
+          <figcaption></figcaption>
+        </figure>
+        <figure>
+          <img alt="Trimmed" />
+          <figcaption></figcaption>
+        </figure>
+      </div>
+    </dialog>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

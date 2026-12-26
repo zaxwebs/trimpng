@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 56" shape-rendering="crispEdges">
+<defs>
+ <pattern id="dots" width="2" height="2" patternUnits="userSpaceOnUse"><path d="M0 0h1v1H0zm1 1h1v1H1z" fill="#c81433"/></pattern>
+ <pattern id="grid" width="6" height="6" patternUnits="userSpaceOnUse"><path fill="#fff" d="M0 0h6v6H0z"/><path fill="#a4a0a1" d="M0 0h3v3H0zm3 3h3v3H3z"/></pattern>
+ <path id="spark" d="M3 0h1v2h1v1h2v1H5v1H4v2H3V5H2V4H0V3h2V2h1z"/>
+</defs>
+<g fill="#ff3045">
+ <use href="#spark" x="12" y="19"/><use href="#spark" x="82" y="8"/>
+ <path d="M6 35h2v2H6zM23 7h2v2h-2zm69 26h2v2h-2zM2 26h1v1H2zm79 18h1v1h-1zM97 20h1v1h-1z"/>
+</g>
+<g fill="#f5eceb"><use href="#spark" x="14" y="38"/><use href="#spark" x="87" y="24"/><path d="M30 4h1v1h-1zm47 2h1v1h-1zM8 14h1v1H8z"/></g>
+<path fill="#420d1a" d="M23 50h51v2H23zM27 52h41v1H27z"/>
+<!-- Folder back and stepped tab -->
+<path fill="#fa293d" d="M24 16h2v-2h14v2h2v2h26v2h2v30H26v-2h-2z"/>
+<path fill="#ff8791" d="M26 14h14v1H26zm-2 2h1v17h-1z"/>
+<path fill="#920d2b" d="M26 18h14v2h28v26H26z"/>
+<!-- Checkerboard sheet -->
+<path fill="#e9e7df" d="M30 12h3v-1h5v-1h6V9h6V8h5V7h4v5h1v5h1v6h1v7H33v-5h-1v-5h-1v-5h-1z"/>
+<path fill="url(#grid)" d="M32 14h6v-1h5v-1h6v-1h5v-1h3v15H34v-5h-1v-4h-1z"/>
+<!-- Little landscape print -->
+<path fill="#190d18" d="M43 4h10v1h7v1h7v1h7v8h-1v7h-1v8H40v-7h1v-7h1V9h1z"/>
+<path fill="#fff5e8" d="M45 3h8v1h7v1h7v1h7v8h-1v7h-1v8H42v-6h1v-7h1V9h1z"/>
+<path fill="#44223d" d="M47 6h6v1h7v1h7v1h4v5h-1v7h-1v4H45v-8h1v-7h1z"/>
+<path fill="#ff695f" d="M46 16h24v5h-1v4H45v-6h1z"/>
+<path fill="#fa3047" d="M46 18h24v3h-1v5H45v-6h1z"/>
+<path fill="#ffe29f" d="M61 11h4v1h1v4h-1v1h-4v-1h-1v-4h1z"/>
+<path fill="#210f26" d="M45 20h2v-2h2v-2h2v-2h2v-2h2v2h2v2h2v2h2v2h2v-2h2v-1h2v2h2v8H45z"/>
+<path fill="#fff0de" d="M51 14h2v-2h2v2h2v2h-3v-1h-1v1h-2zm-2-5h1v1h-1zm9 1h1v1h-1z"/>
+<!-- Sloped pocket -->
+<path fill="#870b28" d="M26 48h1v-5h1v-5h1v-5h1v-5h1v-4h2v-2h44v2h2v5h-1v5h-1v5h-1v5h-1v4h-1v2h-2v1H28v-1h-2z"/>
+<path fill="#ff374b" d="M26 47h1v-5h1v-5h1v-5h1v-5h1v-3h2v-1h43v1h1v4h-1v5h-1v5h-1v5h-1v5h-2v1H27v-1h-1z"/>
+<path fill="#ff9396" d="M33 23h43v1H33zm-2 1h2v1h-1v3h-1v5h-1v5h-1v5h-1v5h-1v-6h1v-5h1v-5h1v-5h1z"/>
+<path fill="#eb193a" d="M28 46h2v-2h6v-2h7v-1h6v-2h8v-2h7v-2h6v-2h5v5h-1v5h-1v5h-2v1H28z"/>
+<path fill="url(#dots)" d="M31 47h7v-1h8v-2h6v-1h7v-2h7v-2h8v4h-1v5H31z"/>
+<path fill="#fa5767" d="M29 48h42v1H29z"/>
+<path fill="#ab0c2b" d="M47 37h2v-2h2v-2h2v-2h2v2h2v2h2v2h2v2h-5v5h-5v-5h-4z"/>
+<path fill="#fff4e8" d="M46 35h2v-2h2v-2h2v-2h2v2h2v2h2v2h2v2h-5v5h-5v-5h-4z"/>
+</svg>
