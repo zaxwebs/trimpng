@@ -3,3 +3,5 @@ dist/
 .tools/
 test-results/
 playwright-report/
+promo/*.mp4
+promo/preview.jpg
